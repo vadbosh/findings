@@ -1,7 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.12.8 — 2026-11-24
 
+- **The descriptions have no angle brackets.** `fix <ids>` is now `fix IDS` in
+  `commands/findings.md` and `skills/findings/SKILL.md`. Claude Code showed
+  `<ids>` in its skill list as `&lt;ids&gt;`, and the Agent Skills schema
+  rejects XML tags in a description. Found by NVIDIA SkillEvaluator 1.2.0.
 - **`AGENTS.md`, `CLAUDE.md` and `kb/` are no longer tracked.** They were
   committed by an assistant session on 2026-11-06, not by a decision of the
   owner. `.gitignore` now carries the canonical ai-gitignore block. The files

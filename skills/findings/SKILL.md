@@ -1,6 +1,6 @@
 ---
 name: findings
-description: Digest of defects found along the way (ledger of rules/found-defects-last.md), and decisions on them. Usage — $findings (this session) | $findings project | $findings all | $findings park|skip|done|open|fix <ids> — several in one line too (skip F80 fix F85). Ids are ledger ids (F12, 12, 4-9, 3,5).
+description: Digest of defects found along the way (ledger of rules/found-defects-last.md), and decisions on them. Usage — $findings (this session) | $findings project | $findings all | $findings park|skip|done|open|fix IDS — several in one line too (skip F80 fix F85). Ids are ledger ids (F12, 12, 4-9, 3,5).
 ---
 Dispatch on the words after `$findings` (none: the empty case):
 
