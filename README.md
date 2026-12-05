@@ -292,11 +292,12 @@ as found and fixed ("нашёл и исправил", "found and fixed") defers 
 does not fire it. Opencode cannot block the end of a turn, so there the rule is
 the only guard.
 
-**Telling the model.** `findings-hook` adds one line before each prompt — open,
-urgent and parked counts for the project, each urgent finding, and the id of
-the session. It is silent when nothing is open in the project or the session —
-parked findings do not count — so a project without open findings pays
-nothing.
+**Telling the model.** Before each prompt, `findings-hook` gives the model the
+ids that the next new findings will get: `open them with F722, F723, F724`.
+If the project or the session has open findings, the hook adds more: the
+open, urgent and parked counts, each urgent finding, and the session id.
+Parked findings do not count as open. A project without open findings gets the
+line with the ids only.
 
 ## Files
 
@@ -319,14 +320,16 @@ appended; ids are global — F7 means one finding whatever the project, and an i
 is never handed out twice. Concurrent sessions take turns on a lock file
 (`flock`; `msvcrt` on Windows).
 
-**The id is in the chat from the start.** Before writing the section the model
-runs `findings reserve N` and opens each item with an id it got:
-`1. F60: [related] …`. The hook records the item under that id, so the reader
-can answer `/findings fix F60` without looking anything up. An id reserved by
-another session, or never reserved, is not taken: the item gets the next free
-one instead. The exception is an id that the ledger already holds for the same
-place. Such an item repeats that finding, as a digest does, and nothing new is
-recorded.
+**The id is in the chat from the start.** The model opens each item with an id
+that the prompt hook gave it: `1. F60: [related] …`. No command is needed. A
+section with more than three items needs more ids, so the model runs
+`findings reserve N` for it. The Stop hook records the item under that id, so
+the reader can answer `/findings fix F60` without looking anything up.
+
+Another session may take or reserve the id first. Then the item gets the next
+free one, and a line under the reply shows it. The exception is an id that the
+ledger already holds for the same place. Such an item repeats that finding, as
+a digest does, and nothing new is recorded.
 
 The model does not always do it. An item can come without its id, or the ready
 answer can name an id from another session. The hook then records the items

@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.12.9 — 2026-12-05
+
+- **The prompt hook gives the model its ids.** Before each prompt,
+  `findings-hook` names the ids that the next three new findings will get:
+  `open them with F722, F723, F724`. The model opens the items with them and
+  runs no command. Before, it had to run `findings reserve N` first. It
+  sometimes skipped the call, and the item came out without an id, which was
+  then shown only under the reply (F721). More than three items still need
+  `findings reserve N`. Nothing is reserved for the ids the hook names. If
+  another session records first, the item gets the next free id, and the line
+  under the reply shows it.
+- **The hook now speaks in every project.** A project with no open findings
+  gets the line with the ids only. Before, the hook said nothing there.
+
 ## 0.12.8 — 2026-11-24
 
 - **The descriptions have no angle brackets.** `fix <ids>` is now `fix IDS` in

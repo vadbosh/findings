@@ -42,10 +42,12 @@ Code, but nowhere else.
 ```
 
 - **each item opens with its ledger id**, so the reader can answer
-  `/findings fix F60` at once. Before writing the section, run
-  `findings reserve N` (N = the number of items) and use the ids it prints, in
-  order. The Stop hook records each item under the id it carries. No shell, or
-  the command fails → write the items without ids; the hook numbers them
+  `/findings fix F60` at once. The prompt hook hands you the ids before every
+  prompt — "New findings in this reply: open them with F722, F723, F724" — use
+  them in order, no command needed. More than three items, or no such line →
+  run `findings reserve N` (N = the number of items) and use the ids it prints.
+  The Stop hook records each item under the id it carries. No ids at all →
+  write the items without them; the hook numbers them
 - **items from more than one project are grouped by project**, the way the
   ledger files them: the repository the item's path is in, and the project of
   the working directory for an item with no path. The working directory's
@@ -122,11 +124,11 @@ outside code, quotes and the proposals section, or this section not being last,
 continues the turn once with an instruction to append the section. A section
 whose items carry no ledger ids, or ids that are not theirs, is never printed
 again: the hook records the items and shows under the reply the id each one
-got, with a ready answer built from them. So run `findings reserve` first — an
-item without its id costs the reader a look below the reply.
-`bin/findings-hook` (UserPromptSubmit) tells the model how many findings are
-open in the project, which are urgent, and the id of its own session; it is
-silent when neither the project nor the session has an open finding.
+got, with a ready answer built from them. So use the ids the prompt hook
+lists — an item without its id costs the reader a look below the reply.
+`bin/findings-hook` (UserPromptSubmit) tells the model the ids the next new
+findings get, and, when the project or the session has open findings, how many,
+which are urgent, and the id of its own session.
 In Opencode a plugin records the section and adds the counts, but it cannot
 block the end of a turn: a finding buried in the body is not caught there.
 

@@ -249,6 +249,19 @@ def load(project=None, archived=False):
     return items
 
 
+def next_free(n=3):
+    """The ids the next n new findings get, with nothing recorded meanwhile.
+
+    The prompt hook hands them to the model, so a section carries its ids
+    without a `findings reserve` call — models skipped that call and the item
+    came out bare (F721, 2026-12-05). Nothing is reserved: an unused id is not
+    a gap. Another session recording first takes them; the Stop hook then
+    gives the item the next one and says so under the reply."""
+    everything, top = read(ledger())
+    start = max(max(everything, default=0), top) + 1
+    return list(range(start, start + n))
+
+
 class ReadOnlyLedger(Exception):
     """The ledger directory cannot be written here. Codex in its
     workspace-write sandbox sees ~/.local/state as a read-only file system,
