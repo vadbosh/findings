@@ -531,7 +531,14 @@ def gist(text, where, width=60):
         rest = rest[len(where) + 2:]
     elif rest.startswith(where):
         rest = rest[len(where):]
-    rest = rest.lstrip(" —-:").split(" — ")[0].replace("`", "").strip()
+    parts = rest.lstrip(" —-:").split(" — ")
+    # A qualifier after the path is not what is wrong: `common.sh` (validate_env)
+    # — … came out as "common.sh — (validate_env)" (F722). One in parentheses
+    # goes in front of the next part instead.
+    head = []
+    while len(parts) > 1 and re.fullmatch(r"\(.*\)", parts[0].strip()):
+        head.append(parts.pop(0).strip())
+    rest = " ".join(head + [parts[0]]).replace("`", "").strip()
     return rest if len(rest) <= width else rest[:width - 1].rstrip() + "…"
 
 

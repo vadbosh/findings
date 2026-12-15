@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.12.11 — 2026-12-15
+
+- **The line under the reply says what is wrong, not only the qualifier.** An
+  item written as `` `common.sh` (validate_env) — no check of VPN_DNS `` was
+  shown as `F721  common.sh — (validate_env)`: the text was cut at the first
+  « — ». A part in parentheses right after the path now goes in front of the
+  next part: `common.sh — (validate_env) no check of VPN_DNS` (F722).
+
 ## 0.12.10 — 2026-12-15
 
 - **«Отдельная задача» no longer stops a turn when it names a thing.** The

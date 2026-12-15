@@ -119,6 +119,9 @@ else fail=$((fail + 1)); echo "  FAIL  duplicate notice: $msg"; fi
 msg="$(notice "Готово.${NL}${NL}## Найдено попутно${NL}1. [связано] \`/tmp/n3.txt:9\` — очень длинное описание того, что сломано, оно не влезает в одну строку уведомления — x. Исправить?")"
 if printf '%s' "$msg" | grep -qE '^  1\. F[0-9]+  n3\.txt:9 — очень длинное .{20,}…$'; then pass=$((pass + 1)); [ "$QUIET" -eq 1 ] || echo "  ok    a long gist is cut with an ellipsis"
 else fail=$((fail + 1)); echo "  FAIL  long gist: $msg"; fi
+msg="$(notice "Готово.${NL}${NL}## Найдено попутно${NL}1. [связано] \`/tmp/common.sh\` (validate_env) — нет проверки VPN_DNS — x. Исправить?")"
+if printf '%s' "$msg" | grep -qE '^  1\. F[0-9]+  common\.sh — \(validate_env\) нет проверки VPN_DNS$'; then pass=$((pass + 1)); [ "$QUIET" -eq 1 ] || echo "  ok    a qualifier after the path keeps the gist (F722)"
+else fail=$((fail + 1)); echo "  FAIL  qualifier gist: $msg"; fi
 id="$(FINDINGS_DIR="$FINDINGS_DIR" "$HERE/../bin/findings" reserve --session t)"
 msg="$(notice "Готово.${NL}${NL}## Найдено попутно${NL}1. $id: [связано] \`/tmp/n2.txt:4\` — с номером — x. Исправить?")"
 if ! printf '%s' "$msg" | grep -q 'findings recorded'; then pass=$((pass + 1)); [ "$QUIET" -eq 1 ] || echo "  ok    no id notice when every item carries its id"
