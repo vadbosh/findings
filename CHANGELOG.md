@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.12.10 — 2026-12-15
+
+- **«Отдельная задача» no longer stops a turn when it names a thing.** The
+  Stop hook took a Task Scheduler task for a deferred finding: «отдельная
+  задача на каждую копию» and «создаёт отдельную задачу» each stopped a turn,
+  and so did «ревью отдельной задачи», a task of a plan (F792). The word
+  «задача» now counts only where something is said to be one, or to go into
+  one: «это отдельная задача», «— отдельная задача», «в отдельную задачу»,
+  «отдельной задачей». In the guard log these forms are the two real
+  deferrals, and they are still caught. «Отдельной задачи не было» is now read
+  as a negation. «Отдельный вопрос», «тикет» and «фикс» work as before.
+
 ## 0.12.9 — 2026-12-05
 
 - **The prompt hook gives the model its ids.** Before each prompt,
