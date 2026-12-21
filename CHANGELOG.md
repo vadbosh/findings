@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.12.12 — 2026-12-21
+
+- **Two sessions open at once no longer get the same ids.** The prompt hook
+  named the next free ids to every session. When two sessions found something,
+  the second got other ids, but its chat still showed the first ones. Then
+  `findings done F819 F820`, typed from that chat, named two findings of
+  another project (F824). The hook now reserves three ids for each session and
+  names the unused ones again at the next prompt. A session leaves at most
+  three unused numbers, so gaps in the numbering are normal.
+- **A decision on a finding of another session says so.** `findings fix`,
+  `done`, `park`, `skip` and `open` print
+  `note: F819 was found by another session — <project>: <what is wrong>`.
+  The decision still applies. Without a session id, as in a plain terminal,
+  there is no note.
+
 ## 0.12.11 — 2026-12-15
 
 - **The line under the reply says what is wrong, not only the qualifier.** An

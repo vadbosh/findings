@@ -212,6 +212,38 @@ out="$(printf '%s' "## Found along the way${NL}${NL}1. F9999: [related] \`$A/sub
     | f record --cwd "$A" --session r1)"
 absent "an unreserved id is not taken"                  "added F9999" "$out"
 check "the item is still recorded, under the next id"  "added F" "$out"
+# The hook holds the ids it names for its session: two sessions open at once
+# were given the same three, and `findings done F819` hit the other one (F824).
+hint() { jq -nc --arg c "$A" --arg s "$1" '{cwd:$c,session_id:$s}' | "$BIN/findings-hook" \
+    | jq -r .hookSpecificOutput.additionalContext | sed -n 's/.*open them with \(F[0-9, F]*\), in.*/\1/p'; }
+h1="$(hint par-1)"; h2="$(hint par-2)"
+check  "hook: three ids for a session"                  ", F" "$h1"
+absent "hook: another session gets other ids"           "${h1%%,*}," "$h2,"
+absent "hook: no overlap at the last id either"         "${h1##* }," "$h2,"
+check  "hook: the same session keeps its unused ids"    "$h1" "$(hint par-1)"
+i2="${h2%%,*}"; i1="${h1%%,*}"
+for s in "par-2 $i2 31" "par-1 $i1 32"; do
+    read -r sid id line <<< "$s"
+    printf '%s' "## Found along the way${NL}${NL}1. $id: [related] \`$A/sub/file.txt:$line\` — parallel $sid — x. Fix?" \
+        | f record --cwd "$A" --session "$sid" >/dev/null
+done
+check  "parallel sessions: the first keeps its id"      "$i1 [related] \`$A/sub/file.txt:32\` — parallel par-1" "$(f list --scope all)"
+check  "parallel sessions: the second keeps its id"     "$i2 [related] \`$A/sub/file.txt:31\` — parallel par-2" "$(f list --scope all)"
+absent "hook: a used id is not offered again"           "$i1," "$(hint par-1),"
+check  "hook: the unused ones still are"                "${h1##* }" "$(hint par-1)"
+n0="$(wc -l < "$FINDINGS_DIR/ledger.jsonl")"; hint par-1 >/dev/null; hint par-1 >/dev/null
+check  "hook: a prompt with ids in hand writes nothing" "$n0" "$(wc -l < "$FINDINGS_DIR/ledger.jsonl")"
+nolock="$TMP/no-lock"; mkdir -p "$nolock/ledger.lock"      # the lock cannot be opened
+check  "hook: a ledger it cannot write still names ids" "open them with F" \
+    "$(jq -nc --arg c "$A" '{cwd:$c,session_id:"ro"}' | FINDINGS_DIR="$nolock" "$BIN/findings-hook")"
+# A decision on a finding of another session says whose it is.
+out="$(FINDINGS_SESSION=par-1 f fix "$i2")"
+check  "fix: another session's finding is named"        "note: $i2 was found by another session" "$out"
+check  "fix: with its project and what is wrong"        "$A: parallel par-2" "$out"
+out="$(FINDINGS_SESSION=par-1 f park "$i1" "$i2")"
+absent "park: no note for this session's own"           "note: $i1" "$out"
+check  "park: a note for the other"                     "note: $i2" "$out"
+absent "decisions without a session: no note"           "note:" "$(f open "$i1" "$i2")"
 check "reserve 0 is refused"                           "count of 1 or more" "$(f reserve 0)"
 
 # A digest repeats recorded findings under their ids, often in fewer words. The

@@ -256,10 +256,51 @@ def next_free(n=3):
     without a `findings reserve` call — models skipped that call and the item
     came out bare (F721, 2026-12-05). Nothing is reserved: an unused id is not
     a gap. Another session recording first takes them; the Stop hook then
-    gives the item the next one and says so under the reply."""
+    gives the item the next one and says so under the reply. For a session
+    whose id is known the hook calls hold_ids() instead."""
     everything, top = read(ledger())
     start = max(max(everything, default=0), top) + 1
     return list(range(start, start + n))
+
+
+def reserve_locked(n, session, ids=()):
+    """Reserve `ids` again plus n new ones for a session. Lock held."""
+    everything, top = read(ledger())
+    first = max(max(everything, default=0), top) + 1
+    ids = list(ids) + list(range(first, first + n))
+    with open(ledger(), "a", encoding="utf-8") as f:
+        f.write(json.dumps({"op": "reserve", "ts": now(), "ids": ids,
+                            "session": session}) + "\n")
+    return ids
+
+
+def hold_ids(session, n=3):
+    """The ids the next n findings of this session get, held for it.
+
+    next_free() named the same numbers to every session open at the time. The
+    one that recorded second got others, its chat still showed the first ones,
+    and `findings done F819 F820` typed from that chat decided two findings of
+    another project (F824, 2026-12-21). So the ids are reserved, once: the ones
+    this session has not used are named again at its next prompt, and a session
+    leaves at most n unused numbers behind. A hold older than half of
+    RESERVE_HOLD is renewed, so it cannot lapse during a turn."""
+    if not session:
+        return next_free(n)
+    try:
+        with Locked():
+            everything, _ = read(ledger())
+            held = {}
+            for r in reservations(ledger()):
+                for i in r.get("ids", []):
+                    held[int(i)] = (r.get("session"), stamp(r.get("ts")))
+            mine = sorted(i for i, (owner, _) in held.items()
+                          if owner == session and i not in everything)[:n]
+            old = [i for i in mine if time.time() - held[i][1] > RESERVE_HOLD / 2]
+            if len(mine) == n and not old:
+                return mine
+            return sorted(set(mine) | set(reserve_locked(n - len(mine), session, old)))
+    except (ReadOnlyLedger, OSError):
+        return next_free(n)
 
 
 class ReadOnlyLedger(Exception):
@@ -731,7 +772,22 @@ def decide(args):
             print(f"fix: {names} — for the assistant: fix, verify, then `findings done <id>`")
         else:
             print(f"{v}: {names}")
+    for line in foreign_notes([i for _, ids in groups for i in ids], items):
+        print(line)
     return 0
+
+
+def foreign_notes(ids, items):
+    """One line per finding that another session recorded. Deciding one is
+    allowed, but a number can come from a chat where it meant something else
+    (F824), so the reader sees which finding it was."""
+    sid = current_session()
+    if not sid:
+        return []
+    return [f"note: F{i} was found by another session — {items[i].get('project')}: "
+            f"{gist(items[i]['text'], items[i].get('where') or '')}"
+            for i in dict.fromkeys(ids)
+            if items[i].get("session") and not of_session(items[i], sid)]
 
 
 def fix_lines(ids, items):
@@ -1453,12 +1509,7 @@ def run(ap, argv):
             print("findings: reserve needs a count of 1 or more", file=sys.stderr)
             return 2
         with Locked():
-            everything, top = read(ledger())
-            first = max(max(everything, default=0), top) + 1
-            ids = list(range(first, first + a.n))
-            with open(ledger(), "a", encoding="utf-8") as f:
-                f.write(json.dumps({"op": "reserve", "ts": now(), "ids": ids,
-                                    "session": current_session(a.session)}) + "\n")
+            ids = reserve_locked(a.n, current_session(a.session))
         print(" ".join(f"F{i}" for i in ids))
     elif a.cmd == "record":
         for p, i in record(sys.stdin.read(), a.cwd, a.session):

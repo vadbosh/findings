@@ -294,6 +294,8 @@ the only guard.
 
 **Telling the model.** Before each prompt, `findings-hook` gives the model the
 ids that the next new findings will get: `open them with F722, F723, F724`.
+These ids are held for that session, and the unused ones are named again at the
+next prompt, so gaps in the numbering are normal.
 If the project or the session has open findings, the hook adds more: the
 open, urgent and parked counts, each urgent finding, and the session id.
 Parked findings do not count as open. A project without open findings gets the
@@ -326,8 +328,9 @@ section with more than three items needs more ids, so the model runs
 `findings reserve N` for it. The Stop hook records the item under that id, so
 the reader can answer `/findings fix F60` without looking anything up.
 
-Another session may take or reserve the id first. Then the item gets the next
-free one, and a line under the reply shows it. The exception is an id that the
+An item may carry an id that belongs to another session. Then it gets the next
+free one, and a line under the reply shows it. A decision on a finding of
+another session prints a `note:` line with its project and text. The exception is an id that the
 ledger already holds for the same place. Such an item repeats that finding, as
 a digest does, and nothing new is recorded.
 

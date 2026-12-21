@@ -64,10 +64,11 @@ def main():
     # A model told to run `findings reserve` first skipped it now and then, and
     # the item came out bare (F721, 2026-12-05); one that guessed took the ids
     # of other findings (F547/F548, 2026-11-06). So the ids are handed over
-    # here, ready: no call to skip, nothing to guess.
-    ids = ", ".join(f"F{i}" for i in findings.next_free(3))
+    # here, ready: no call to skip, nothing to guess. They are held for this
+    # session, or two sessions open at once would be given the same (F824).
+    ids = ", ".join(f"F{i}" for i in findings.hold_ids(sid))
     lines.append(f"New findings in this reply: open them with {ids}, in this order — "
-                 "the next free ids, no command needed. More than three items: run "
+                 "held for this session, no command needed. More than three items: run "
                  "`findings reserve N` and use the ids it prints instead. Never write "
                  "an F number from anywhere else.")
     # An urgent finding is repeated into every prompt until decided, and its text
