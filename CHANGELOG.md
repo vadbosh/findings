@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.12.13 — 2026-12-23
+
+- **The rule no longer tells how its first version worked.** The last paragraph
+  of `rules/found-defects-last.md` described behaviour that was replaced before
+  0.1.0. The model reads the rule in every session and follows the current text
+  only; the history stays here and in git.
+
 ## 0.12.12 — 2026-12-21
 
 - **Two sessions open at once no longer get the same ids.** The prompt hook

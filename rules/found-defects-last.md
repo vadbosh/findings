@@ -140,8 +140,3 @@ came out as one sentence in the middle of a reply, phrased "a separate task, if
 needed". The reader caught it only on a second read and said they often miss
 such lines. The finding had cost a full investigation to produce; placed where
 it was, it nearly cost nothing to lose.
-
-The first version of this rule repeated every undecided finding in every
-reply. On a long session that became nine lines of unrelated production
-findings under every answer; the reader asked for a digest instead. Hence the
-ledger: shown once, kept until decided, summarised when the task closes.
